@@ -42,8 +42,8 @@ const SPELL_MAP = {
   "Fade": "Stygian Mold",
   "Spine Chief": "Fracture",
   "Echowright": "Echo Break",
-  "Herzal": "Herzal Spell",
-  "Heph": "Heph Spell",
+  "Herzal": "Smith",
+  "Heph": "Salvage",
   "Archus": "Cruel Lesson",
   "Zariel": "Shared Sentence",
 }
@@ -93,51 +93,32 @@ const genDefaultClans = () => {
   }
   return DEFAULT_CLANS
 }
+//Local storage DLC migration data fix.
 
+const normalizeClans = (stored) => {
+  const champList = genDefaultClans();
+
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+    return champList;
+  }
+
+  Object.keys(champList).forEach((champion) => {
+    Object.keys(champList[champion]).forEach((subClan) => {
+      const value = stored[champion]?.[subClan];
+      if (typeof value === 'boolean') {
+        champList[champion][subClan] = value;
+      }
+    });
+  });
+
+  return champList;
+};
 function App() {
 
   const [clans, setClans] = useState(() => {
-    const loadedClans = JSON.parse(localStorage.getItem('clans'));
-    const extra = ["Spine Chief", "Echowright", "Herzal", "Heph"];
-    if (loadedClans && !loadedClans['Herzal']) {
-      Object.keys(loadedClans).forEach((champ) => {
-        extra.forEach((name) => {
-          if (!(name in loadedClans[champ])) {
-            loadedClans[champ][name] = false;
-          }
-        })
-      })
-      extra.forEach((name) => {
-        loadedClans[name] = {};
-        Object.keys(CHAMP_CLANS).forEach((clan) => {
-          if (CHAMP_CLANS[clan] !== name && CHAMP_CLANS[clan] !== name) {
-            loadedClans[name][CHAMP_CLANS[clan]] = false;
-          }
-        })
-      })
-    }
-
-    const extra2 = ["Archus", "Zariel"];
-    if (loadedClans && !loadedClans['Archus']) {
-      Object.keys(loadedClans).forEach((champ) => {
-        extra2.forEach((name) => {
-          if (!(name in loadedClans[champ])) {
-            loadedClans[champ][name] = false;
-          }
-        })
-      })
-      extra2.forEach((name) => {
-        loadedClans[name] = {};
-        Object.keys(CHAMP_CLANS).forEach((clan) => {
-          if (CHAMP_CLANS[clan] !== name && CHAMP_CLANS[clan] !== name) {
-            loadedClans[name][CHAMP_CLANS[clan]] = false;
-          }
-        })
-      })
-    }
-
-    return loadedClans || genDefaultClans()
-  })
+  const loadedClans = JSON.parse(localStorage.getItem('clans'));
+  return normalizeClans(loadedClans);
+});
 
   const [hasDlc, setHasDlc] = useState(() => {
     const dlcStatus = JSON.parse(localStorage.getItem('hasDlc'));
